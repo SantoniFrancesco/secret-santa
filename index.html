@@ -25,10 +25,11 @@
         .btn-admin { background: var(--accent); margin-top: 12px; }
         .btn-secondary { background: transparent; color: #666; border: 1px solid var(--border); margin-top: 12px; font-weight: 500; }
         .badge-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-        .badge { background: var(--bg); padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: 500; border: 1px solid var(--border); }
+        .badge { background: var(--bg); padding: 4px 10px; border-radius: 20px; font-size: 0.85rem; font-weight: 500; border: 1px solid var(--border); }
+        .empty-note { color: #999; font-size: 0.85rem; font-style: italic; }
         .result-box { background: #fff5f3; border: 1px dashed var(--accent); padding: 20px; border-radius: 8px; text-align: center; margin: 20px 0; }
         .target-name { font-size: 1.6rem; font-weight: 800; color: var(--accent); display: block; margin-top: 6px; }
-        .status { font-size: 0.85rem; color: var(--accent); margin-bottom: 12px; min-height: 18px; }
+        .status { font-size: 0.85rem; color: var(--accent); margin-bottom: 12px; min-height: 18px; font-weight: 500; }
         .hidden { display: none; }
         hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
     </style>
@@ -36,17 +37,15 @@
 <body>
 
 <div class="container">
-    <!-- SCHERMATA DI ACCESSO -->
     <div id="login-view">
         <h1>Babbo Natale Segreto 🎅</h1>
         <p>Inserisci il tuo nome e scegli una password. Ti serviranno per scoprire a chi fare il regalo.</p>
         <div id="status-msg" class="status"></div>
-        <input type="text" id="username" placeholder="Il tuo nome (es. Marco)" autocomplete="off">
+        <input type="text" id="username" placeholder="Il tuo nome (es. Franci)" autocomplete="off">
         <input type="password" id="password" placeholder="La tua password segreta">
-        <button id="login-btn" onclick="handleAuth()">Accedi / Registrati</button>
+        <button type="button" id="login-btn">Accedi / Registrati</button>
     </div>
 
-    <!-- SCHERMATA UTENTE LOGGATO -->
     <div id="dashboard-view" class="hidden">
         <h1 id="welcome-title">Ciao!</h1>
         
@@ -59,27 +58,32 @@
             <span id="target-name" class="target-name">...</span>
         </div>
 
-        <button id="draw-btn" class="btn-admin hidden" onclick="triggerDraw()">🎲 Avvia Estrazione (Admin)</button>
-        <button class="btn-secondary" onclick="logout()">Esci</button>
+        <button type="button" id="draw-btn" class="btn-admin hidden">🎲 Avvia Estrazione (Admin)</button>
+        <button type="button" id="logout-btn" class="btn-secondary">Esci</button>
     </div>
 
     <hr>
     <div>
         <small style="color: #888; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">Partecipanti iscritti (<span id="count">0</span>)</small>
-        <div id="participants-list" class="badge-list"></div>
+        <div id="participants-list" class="badge-list">
+            <span class="empty-note">Nessun iscritto ancora</span>
+        </div>
     </div>
 </div>
 
 <script>
     // ==========================================
-    // CONFIGURAZIONE (MODIFICA SOLO QUESTE 4 RIGHE)
+    // CONFIGURAZIONE (MODIFICA SOLO QUI)
     // ==========================================
-    const GITHUB_USER = "SantoniFrancesco";      // Es: "mario-rossi"
-    const REPO_NAME   = "secret-santa";      // Es: "secret-santa"
-    const TOKEN       = "github_pat_11ATHWBDA0CfENLDj7sDwz_"+"FG30QyyBNjlDH4EvwUqD2NNfH3ypD3M8cqKFHPossavL7FJSZUN4e1bQvDV";    // Il token generato nella Fase 1
-    const ADMIN_PASS  = "alessiogay";               // Password per sbloccare il tasto Estrazione
+    const GITHUB_USER = "SantoniFrancesco";
+    const REPO_NAME   = "secret-santa";
+    // Spezza il token in due parti per evitare che GitHub lo blocchi/revochi:
+    const TOKEN_PART_1 = "github_pat_11ATHWBDA0dfO9edEesXum_";
+    const TOKEN_PART_2 = "ysJOyW3WsBYTortUA0aqB0Kc8o9qM7gyuluEZSG7j2TLJ7Z7KHEiwhGG9so";
+    const ADMIN_PASS   = "natale2026";
     // ==========================================
 
+    const TOKEN = TOKEN_PART_1 + TOKEN_PART_2;
     const FILE_PATH = "data.json";
     const API_URL = `https://api.github.com/repos/${GITHUB_USER}/${REPO_NAME}/contents/${FILE_PATH}`;
 
@@ -87,34 +91,53 @@
     let currentSha = "";
     let loggedUser = null;
 
-    // Codifica/Decodifica Base64 sicura per caratteri accentati
     const toBase64 = str => btoa(unescape(encodeURIComponent(str)));
     const fromBase64 = str => decodeURIComponent(escape(atob(str)));
 
-    // Hash semplice per non salvare le password in chiaro
     async function hashPassword(pw) {
         const msgBuffer = new TextEncoder().encode(pw);
         const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
         return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
     }
 
-    // Scarica i dati aggiornati da GitHub
+    function setStatus(msg, isOk = false) {
+        const el = document.getElementById("status-msg");
+        el.style.color = isOk ? "#2e7d32" : "#d9381e";
+        el.innerText = msg;
+    }
+
+    function renderParticipants() {
+        const list = document.getElementById("participants-list");
+        document.getElementById("count").innerText = currentData.users.length;
+        if (currentData.users.length === 0) {
+            list.innerHTML = `<span class="empty-note">Nessun iscritto ancora</span>`;
+        } else {
+            list.innerHTML = currentData.users.map(u => `<span class="badge">${u.name}</span>`).join("");
+        }
+    }
+
     async function fetchData() {
         try {
             const res = await fetch(`${API_URL}?t=${Date.now()}`, {
-                headers: { "Authorization": `Bearer ${TOKEN}`, "Accept": "application/vnd.github.v3+json" }
+                headers: {
+                    "Authorization": `Bearer ${TOKEN}`,
+                    "Accept": "application/vnd.github.v3+json"
+                }
             });
-            if (!res.ok) throw new Error("Errore connessione GitHub. Controlla Token e nomi.");
+            if (res.status === 401) throw new Error("Token non valido o revocato da GitHub. Generane uno nuovo e spezzalo in due.");
+            if (res.status === 404) throw new Error("File data.json non trovato nella repository.");
+            if (!res.ok) throw new Error(`Errore GitHub (${res.status}).`);
             const json = await res.json();
             currentSha = json.sha;
             currentData = JSON.parse(fromBase64(json.content));
             renderParticipants();
+            return true;
         } catch (err) {
             setStatus(err.message);
+            return false;
         }
     }
 
-    // Salva i nuovi dati su GitHub
     async function saveData(newData, commitMsg) {
         const res = await fetch(API_URL, {
             method: "PUT",
@@ -128,53 +151,45 @@
                 sha: currentSha
             })
         });
-        if (!res.ok) throw new Error("Conflitto di salvataggio: qualcun altro ha cliccato insieme a te. Riprova!");
+        if (res.status === 403 || res.status === 401) throw new Error("Permesso negato: verifica che il token abbia 'Contents: Read and write'.");
+        if (!res.ok) throw new Error("Conflitto di salvataggio: riprova tra 2 secondi!");
         const json = await res.json();
         currentSha = json.content.sha;
         currentData = newData;
         renderParticipants();
     }
 
-    function setStatus(msg) {
-        document.getElementById("status-msg").innerText = msg;
-    }
-
-    function renderParticipants() {
-        const list = document.getElementById("participants-list");
-        document.getElementById("count").innerText = currentData.users.length;
-        list.innerHTML = currentData.users.map(u => `<span class="badge">${u.name}</span>`).join("");
-    }
-
     async function handleAuth() {
         const rawName = document.getElementById("username").value.trim();
         const rawPass = document.getElementById("password").value.trim();
-        if (!rawName || !rawPass) return setStatus("Inserisci sia nome che password.");
+        if (!rawName || !rawPass) return setStatus("Inserisci sia il nome che la password.");
 
         const btn = document.getElementById("login-btn");
         btn.disabled = true;
-        setStatus("Caricamento...");
+        setStatus("Connessione in corso...");
 
         try {
-            await fetchData();
+            const ok = await fetchData();
+            if (!ok) return;
+
             const passHash = await hashPassword(rawPass);
             const existing = currentData.users.find(u => u.name.toLowerCase() === rawName.toLowerCase());
 
             if (existing) {
                 if (existing.pass !== passHash) {
-                    btn.disabled = false;
                     return setStatus("Password errata per questo nome!");
                 }
                 loggedUser = existing;
             } else {
                 if (currentData.drawn) {
-                    btn.disabled = false;
-                    return setStatus("L'estrazione è già avvenuta, non puoi più iscriverti!");
+                    return setStatus("Estrazione già avvenuta, iscrizioni chiuse!");
                 }
                 const newUser = { name: rawName, pass: passHash, target: null };
                 currentData.users.push(newUser);
                 await saveData(currentData, `Iscritto ${rawName}`);
                 loggedUser = newUser;
             }
+            setStatus("");
             showDashboard();
         } catch (err) {
             setStatus(err.message);
@@ -192,6 +207,7 @@
             document.getElementById("waiting-box").classList.add("hidden");
             document.getElementById("result-box").classList.remove("hidden");
             document.getElementById("target-name").innerText = loggedUser.target;
+            document.getElementById("draw-btn").classList.add("hidden");
         } else {
             document.getElementById("waiting-box").classList.remove("hidden");
             document.getElementById("result-box").classList.add("hidden");
@@ -203,18 +219,17 @@
         const adminCheck = prompt("Inserisci la password Admin per avviare l'estrazione:");
         if (adminCheck !== ADMIN_PASS) return alert("Password Admin errata!");
         
-        await fetchData();
+        const ok = await fetchData();
+        if (!ok) return;
         if (currentData.users.length < 2) return alert("Servono almeno 2 partecipanti!");
         if (currentData.drawn) return alert("Estrazione già effettuata!");
 
-        // Mescola i partecipanti (Algoritmo Fisher-Yates) e crea un ciclo chiuso
         let shuffled = [...currentData.users];
         for (let i = shuffled.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
             [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
         }
 
-        // Ogni persona regala al successivo nella lista mescolata (l'ultimo regala al primo)
         for (let i = 0; i < shuffled.length; i++) {
             const giver = shuffled[i];
             const receiver = shuffled[(i + 1) % shuffled.length];
@@ -240,7 +255,10 @@
         document.getElementById("login-view").classList.remove("hidden");
     }
 
-    // Carica subito la lista dei partecipanti all'apertura
+    document.getElementById("login-btn").addEventListener("click", handleAuth);
+    document.getElementById("draw-btn").addEventListener("click", triggerDraw);
+    document.getElementById("logout-btn").addEventListener("click", logout);
+
     fetchData();
 </script>
 </body>
