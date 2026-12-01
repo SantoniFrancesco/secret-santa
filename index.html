@@ -14,24 +14,131 @@
         }
         * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
         body { background: var(--bg); color: var(--text); display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 20px; }
-        .container { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 32px; width: 100%; max-width: 400px; box-shadow: 0 4px 20px rgba(0,0,0,0.04); }
+        .container { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 32px; width: 100%; max-width: 420px; box-shadow: 0 4px 20px rgba(0,0,0,0.04); }
         h1 { margin: 0 0 8px 0; font-size: 1.5rem; letter-spacing: -0.5px; }
         p { color: #666; font-size: 0.9rem; margin-bottom: 24px; line-height: 1.4; }
-        input { width: 100%; padding: 12px; margin-bottom: 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 1rem; outline: none; transition: border 0.2s; }
-        input:focus { border-color: var(--text); }
+        input[type="text"], input[type="password"] { width: 100%; padding: 12px; margin-bottom: 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 1rem; outline: none; transition: border 0.2s; }
+        input[type="text"]:focus, input[type="password"]:focus { border-color: var(--text); }
         button { width: 100%; padding: 12px; background: var(--text); color: #fff; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: opacity 0.2s; }
         button:hover { opacity: 0.85; }
-        button:disabled { opacity: 0.5; cursor: not-allowed; }
-        .btn-admin { background: var(--accent); margin-top: 12px; }
-        .btn-secondary { background: transparent; color: #666; border: 1px solid var(--border); margin-top: 12px; font-weight: 500; }
+        button:disabled { opacity: 0.4; cursor: not-allowed; }
+        .btn-secondary { background: transparent; color: #666; border: 1px solid var(--border); margin-top: 16px; font-weight: 500; }
         .badge-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
         .badge { background: var(--bg); padding: 4px 10px; border-radius: 20px; font-size: 0.85rem; font-weight: 500; border: 1px solid var(--border); }
         .empty-note { color: #999; font-size: 0.85rem; font-style: italic; }
         .result-box { background: #fff5f3; border: 1px dashed var(--accent); padding: 20px; border-radius: 8px; text-align: center; margin: 20px 0; }
         .target-name { font-size: 1.6rem; font-weight: 800; color: var(--accent); display: block; margin-top: 6px; }
         .status { font-size: 0.85rem; color: var(--accent); margin-bottom: 12px; min-height: 18px; font-weight: 500; }
-        .hidden { display: none; }
+        .hidden { display: none !important; }
         hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+
+        /* ZONA NUCLEARE ADMIN */
+        .nuke-toggle { background: none; border: none; color: #999; font-size: 0.78rem; text-decoration: underline; padding: 4px; margin-top: 18px; cursor: pointer; width: auto; display: block; margin-left: auto; margin-right: auto; }
+        .nuke-toggle:hover { color: var(--accent); opacity: 1; }
+
+        .nuke-zone {
+            margin-top: 16px;
+            background: #141414;
+            color: #f5f5f5;
+            border-radius: 10px;
+            padding: 18px;
+            border: 3px solid #f5c518;
+            position: relative;
+            overflow: hidden;
+        }
+        .hazard-stripe {
+            height: 10px;
+            margin: -18px -18px 14px -18px;
+            background: repeating-linear-gradient(
+                45deg,
+                #f5c518,
+                #f5c518 10px,
+                #141414 10px,
+                #141414 20px
+            );
+        }
+        .nuke-title {
+            color: #ff3b30;
+            font-weight: 900;
+            font-size: 0.95rem;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin: 0 0 8px 0;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .nuke-warning {
+            background: rgba(255, 59, 48, 0.14);
+            border-left: 3px solid #ff3b30;
+            padding: 10px;
+            font-size: 0.8rem;
+            color: #ffd6d3;
+            line-height: 1.4;
+            margin-bottom: 14px;
+            border-radius: 0 6px 6px 0;
+        }
+        .nuke-check {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            font-size: 0.8rem;
+            color: #ddd;
+            margin-bottom: 10px;
+            cursor: pointer;
+            line-height: 1.3;
+        }
+        .nuke-check input {
+            margin-top: 2px;
+            accent-color: #ff3b30;
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+        }
+        .nuke-zone input[type="password"] {
+            background: #222;
+            border: 1px solid #444;
+            color: #fff;
+            font-size: 0.9rem;
+            padding: 10px;
+            margin-top: 6px;
+            margin-bottom: 14px;
+        }
+        .nuke-zone input[type="password"]:focus {
+            border-color: #ff3b30;
+        }
+        .btn-nuke {
+            background: radial-gradient(circle at 35% 35%, #ff5e54, #b80000);
+            color: #fff;
+            border: 3px solid #ff9e99;
+            border-radius: 50px;
+            padding: 16px 12px;
+            font-size: 0.95rem;
+            font-weight: 900;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            box-shadow: 0 6px 0 #660000, 0 0 20px rgba(255, 40, 40, 0.5);
+            transition: transform 0.1s, box-shadow 0.1s, opacity 0.2s;
+        }
+        .btn-nuke:not(:disabled) {
+            animation: pulse-danger 1.6s infinite;
+        }
+        .btn-nuke:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #660000;
+        }
+        .btn-nuke:disabled {
+            background: #333;
+            border-color: #555;
+            color: #777;
+            box-shadow: none;
+            animation: none;
+        }
+        @keyframes pulse-danger {
+            0% { box-shadow: 0 6px 0 #660000, 0 0 10px rgba(255, 59, 48, 0.4); }
+            50% { box-shadow: 0 6px 0 #660000, 0 0 26px rgba(255, 59, 48, 0.9); }
+            100% { box-shadow: 0 6px 0 #660000, 0 0 10px rgba(255, 59, 48, 0.4); }
+        }
     </style>
 </head>
 <body>
@@ -58,8 +165,36 @@
             <span id="target-name" class="target-name">...</span>
         </div>
 
-        <button type="button" id="draw-btn" class="btn-admin hidden">🎲 Avvia Estrazione (Admin)</button>
         <button type="button" id="logout-btn" class="btn-secondary">Esci</button>
+
+        <!-- PULSANTE PER APRIRE IL PANNELLO ADMIN -->
+        <button type="button" id="toggle-nuke-btn" class="nuke-toggle hidden">⚠️ Pannello Admin (Estrazione)</button>
+
+        <!-- ZONA NUCLEARE PROTETTA -->
+        <div id="nuke-zone" class="nuke-zone hidden">
+            <div class="hazard-stripe"></div>
+            <div class="nuke-title">☢️ ZONA CRITICA - SOLO ADMIN</div>
+            <div class="nuke-warning">
+                <strong>ATTENZIONE! AZIONE IRREVERSIBILE:</strong><br>
+                • Avviando l'estrazione si chiudono definitivamente le iscrizioni.<br>
+                • Nessun nuovo partecipante potrà più aggiungersi.<br>
+                • NON premere questo tasto per curiosità se non sei l'organizzatore!
+            </div>
+
+            <label class="nuke-check">
+                <input type="checkbox" id="chk-1">
+                <span>Confermo di essere l'Admin e che <strong>tutti i partecipanti</strong> risultano già iscritti nella lista qui sotto.</span>
+            </label>
+
+            <label class="nuke-check">
+                <input type="checkbox" id="chk-2">
+                <span>Ho capito che l'estrazione è definitiva e bloccherà nuovi accessi.</span>
+            </label>
+
+            <input type="password" id="admin-pass-input" placeholder="Inserisci Password Admin per armare il tasto">
+
+            <button type="button" id="draw-btn" class="btn-nuke" disabled>☢️ DETONA E AVVIA ESTRAZIONE</button>
+        </div>
     </div>
 
     <hr>
@@ -77,7 +212,6 @@
     // ==========================================
     const GITHUB_USER = "SantoniFrancesco";
     const REPO_NAME   = "secret-santa";
-    // Spezza il token in due parti per evitare che GitHub lo blocchi/revochi:
     const TOKEN_PART_1 = "github_pat_11ATHWBDA0dfO9edEesXum_";
     const TOKEN_PART_2 = "ysJOyW3WsBYTortUA0aqB0Kc8o9qM7gyuluEZSG7j2TLJ7Z7KHEiwhGG9so";
     const ADMIN_PASS   = "alessiogay";
@@ -124,8 +258,8 @@
                     "Accept": "application/vnd.github.v3+json"
                 }
             });
-            if (res.status === 401) throw new Error("Token non valido o revocato da GitHub. Generane uno nuovo e spezzalo in due.");
-            if (res.status === 404) throw new Error("File data.json non trovato nella repository.");
+            if (res.status === 401) throw new Error("Token non valido o revocato da GitHub.");
+            if (res.status === 404) throw new Error("File data.json non trovato.");
             if (!res.ok) throw new Error(`Errore GitHub (${res.status}).`);
             const json = await res.json();
             currentSha = json.sha;
@@ -151,7 +285,6 @@
                 sha: currentSha
             })
         });
-        if (res.status === 403 || res.status === 401) throw new Error("Permesso negato: verifica che il token abbia 'Contents: Read and write'.");
         if (!res.ok) throw new Error("Conflitto di salvataggio: riprova tra 2 secondi!");
         const json = await res.json();
         currentSha = json.content.sha;
@@ -203,26 +336,49 @@
         document.getElementById("dashboard-view").classList.remove("hidden");
         document.getElementById("welcome-title").innerText = `Ciao, ${loggedUser.name}!`;
 
+        // Reset stato pannello nucleare
+        document.getElementById("nuke-zone").classList.add("hidden");
+        document.getElementById("chk-1").checked = false;
+        document.getElementById("chk-2").checked = false;
+        document.getElementById("admin-pass-input").value = "";
+        updateNukeButtonState();
+
         if (currentData.drawn) {
             document.getElementById("waiting-box").classList.add("hidden");
             document.getElementById("result-box").classList.remove("hidden");
             document.getElementById("target-name").innerText = loggedUser.target;
-            document.getElementById("draw-btn").classList.add("hidden");
+            document.getElementById("toggle-nuke-btn").classList.add("hidden");
         } else {
             document.getElementById("waiting-box").classList.remove("hidden");
             document.getElementById("result-box").classList.add("hidden");
-            document.getElementById("draw-btn").classList.remove("hidden");
+            document.getElementById("toggle-nuke-btn").classList.remove("hidden");
         }
     }
 
+    // Abilita il pulsante rosso SOLO se entrambe le spunte sono attive e c'è testo nella password
+    function updateNukeButtonState() {
+        const c1 = document.getElementById("chk-1").checked;
+        const c2 = document.getElementById("chk-2").checked;
+        const pw = document.getElementById("admin-pass-input").value.trim().length > 0;
+        document.getElementById("draw-btn").disabled = !(c1 && c2 && pw);
+    }
+
     async function triggerDraw() {
-        const adminCheck = prompt("Inserisci la password Admin per avviare l'estrazione:");
-        if (adminCheck !== ADMIN_PASS) return alert("Password Admin errata!");
-        
+        const adminCheck = document.getElementById("admin-pass-input").value.trim();
+        if (adminCheck !== ADMIN_PASS) {
+            alert("⛔ ACCESSO NEGATO: Password Admin errata!");
+            return;
+        }
+
         const ok = await fetchData();
         if (!ok) return;
         if (currentData.users.length < 2) return alert("Servono almeno 2 partecipanti!");
         if (currentData.drawn) return alert("Estrazione già effettuata!");
+
+        const finalConfirm = confirm(
+            `⚠️ ULTIMO AVVISO ⚠️\n\nCi sono ${currentData.users.length} partecipanti iscritti.\nPremendo OK l'estrazione verrà eseguita definitivamente e nessuno potrà più registrarsi.\n\nProcedere?`
+        );
+        if (!finalConfirm) return;
 
         let shuffled = [...currentData.users];
         for (let i = shuffled.length - 1; i > 0; i--) {
@@ -256,8 +412,14 @@
     }
 
     document.getElementById("login-btn").addEventListener("click", handleAuth);
-    document.getElementById("draw-btn").addEventListener("click", triggerDraw);
     document.getElementById("logout-btn").addEventListener("click", logout);
+    document.getElementById("toggle-nuke-btn").addEventListener("click", () => {
+        document.getElementById("nuke-zone").classList.toggle("hidden");
+    });
+    document.getElementById("chk-1").addEventListener("change", updateNukeButtonState);
+    document.getElementById("chk-2").addEventListener("change", updateNukeButtonState);
+    document.getElementById("admin-pass-input").addEventListener("input", updateNukeButtonState);
+    document.getElementById("draw-btn").addEventListener("click", triggerDraw);
 
     fetchData();
 </script>
