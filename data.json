@@ -3,68 +3,68 @@
     {
       "name": "Franci",
       "pass": "18496197305510df22af763507c99219ea08e08414383ae1abf1cb156d961a03",
-      "target": null
+      "target": "Giada"
     },
     {
       "name": "Andre",
       "pass": "a1349bd94f92fe8f869cd9953ef20b5b6171055f4ff46a33b797f72d9001bbea",
-      "target": null
+      "target": "Anna"
     },
     {
       "name": "Giada",
       "pass": "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4",
-      "target": null
+      "target": "Ciuspe"
     },
     {
       "name": "Ale femmina",
       "pass": "695131cf1eb60d7b099ff505c61c481be27666bce40391c7aef10308f7eb337e",
-      "target": null
+      "target": "Mario"
     },
     {
       "name": "Miky",
       "pass": "345bec90f51d73965712d49d429f9c2986974da43fb2b4645d482599649af52a",
-      "target": null
+      "target": "Ame"
     },
     {
       "name": "Mario",
       "pass": "61c8e16ad90d4e6da317180fa445e262e9313bbf21fd4d30b3b9b4425886b2f5",
-      "target": null
+      "target": "J"
     },
     {
       "name": "Ciuspe",
       "pass": "8670ae93dc03fd579dba7748f45fb7b4b6282edf50d9d8f9dbaf631217bb19c6",
-      "target": null
+      "target": "Alessio"
     },
     {
       "name": "Anna",
       "pass": "55579b557896d0ce1764c47fed644f9b35f58bad620674af23f356d80ed0c503",
-      "target": null
+      "target": "Alicia"
     },
     {
       "name": "Alessio",
       "pass": "8670ae93dc03fd579dba7748f45fb7b4b6282edf50d9d8f9dbaf631217bb19c6",
-      "target": null
+      "target": "Giulietta"
     },
     {
       "name": "Giulietta",
       "pass": "2db89f1fcb1656d436555132bcd015bd9db159db714fb91c8f622550dfc36034",
-      "target": null
+      "target": "Andre"
     },
     {
       "name": "J",
       "pass": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
-      "target": null
+      "target": "Franci"
     },
     {
       "name": "Alicia",
       "pass": "8a3560784eb8db57bc65f7b0158e6702797d53c014a99dc5b90d7c3720e1d96f",
-      "target": null
+      "target": "Miky"
     },
     {
       "name": "Ame",
       "pass": "e8760a961b632290e132e8acbdb6162fa8ab1fc108cb8257f8ff26e6406ff002",
-      "target": null
+      "target": "Ale femmina"
     }
   ],
-  "drawn": false
+  "drawn": true
 }
