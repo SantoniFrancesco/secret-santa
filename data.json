@@ -24,6 +24,11 @@
       "name": "Miky",
       "pass": "345bec90f51d73965712d49d429f9c2986974da43fb2b4645d482599649af52a",
       "target": null
+    },
+    {
+      "name": "Mario",
+      "pass": "61c8e16ad90d4e6da317180fa445e262e9313bbf21fd4d30b3b9b4425886b2f5",
+      "target": null
     }
   ],
   "drawn": false
