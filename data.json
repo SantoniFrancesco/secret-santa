@@ -3,23 +3,23 @@
     {
       "name": "Franci",
       "pass": "18496197305510df22af763507c99219ea08e08414383ae1abf1cb156d961a03",
-      "target": "Ale femmina"
+      "target": null
     },
     {
       "name": "Andre",
       "pass": "a1349bd94f92fe8f869cd9953ef20b5b6171055f4ff46a33b797f72d9001bbea",
-      "target": "Giada"
+      "target": null
     },
     {
       "name": "Giada",
       "pass": "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4",
-      "target": "Franci"
+      "target": null
     },
     {
       "name": "Ale femmina",
       "pass": "695131cf1eb60d7b099ff505c61c481be27666bce40391c7aef10308f7eb337e",
-      "target": "Andre"
+      "target": null
     }
   ],
-  "drawn": true
+  "drawn": false
 }
