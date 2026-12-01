@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Babbo Natale Segreto</title>
+    <style>
+        :root {
+            --bg: #f4f4f2;
+            --card: #ffffff;
+            --text: #1a1a1a;
+            --accent: #d9381e;
+            --border: #e0e0dc;
+        }
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background: var(--bg); color: var(--text); display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 20px; }
+        .container { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 32px; width: 100%; max-width: 400px; box-shadow: 0 4px 20px rgba(0,0,0,0.04); }
+        h1 { margin: 0 0 8px 0; font-size: 1.5rem; letter-spacing: -0.5px; }
+        p { color: #666; font-size: 0.9rem; margin-bottom: 24px; line-height: 1.4; }
+        input { width: 100%; padding: 12px; margin-bottom: 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 1rem; outline: none; transition: border 0.2s; }
+        input:focus { border-color: var(--text); }
+        button { width: 100%; padding: 12px; background: var(--text); color: #fff; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: opacity 0.2s; }
+        button:hover { opacity: 0.85; }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-admin { background: var(--accent); margin-top: 12px; }
+        .btn-secondary { background: transparent; color: #666; border: 1px solid var(--border); margin-top: 12px; font-weight: 500; }
+        .badge-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+        .badge { background: var(--bg); padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: 500; border: 1px solid var(--border); }
+        .result-box { background: #fff5f3; border: 1px dashed var(--accent); padding: 20px; border-radius: 8px; text-align: center; margin: 20px 0; }
+        .target-name { font-size: 1.6rem; font-weight: 800; color: var(--accent); display: block; margin-top: 6px; }
+        .status { font-size: 0.85rem; color: var(--accent); margin-bottom: 12px; min-height: 18px; }
+        .hidden { display: none; }
+        hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- SCHERMATA DI ACCESSO -->
+    <div id="login-view">
+        <h1>Babbo Natale Segreto 🎅</h1>
+        <p>Inserisci il tuo nome e scegli una password. Ti serviranno per scoprire a chi fare il regalo.</p>
+        <div id="status-msg" class="status"></div>
+        <input type="text" id="username" placeholder="Il tuo nome (es. Marco)" autocomplete="off">
+        <input type="password" id="password" placeholder="La tua password segreta">
+        <button id="login-btn" onclick="handleAuth()">Accedi / Registrati</button>
+    </div>
+
+    <!-- SCHERMATA UTENTE LOGGATO -->
+    <div id="dashboard-view" class="hidden">
+        <h1 id="welcome-title">Ciao!</h1>
+        
+        <div id="waiting-box">
+            <p>Sei registrato! Aspettiamo che si iscrivano tutti gli altri prima di fare l'estrazione.</p>
+        </div>
+
+        <div id="result-box" class="result-box hidden">
+            <span>Devi fare il regalo a:</span>
+            <span id="target-name" class="target-name">...</span>
+        </div>
+
+        <button id="draw-btn" class="btn-admin hidden" onclick="triggerDraw()">🎲 Avvia Estrazione (Admin)</button>
+        <button class="btn-secondary" onclick="logout()">Esci</button>
+    </div>
+
+    <hr>
+    <div>
+        <small style="color: #888; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">Partecipanti iscritti (<span id="count">0</span>)</small>
+        <div id="participants-list" class="badge-list"></div>
+    </div>
+</div>
+
+<script>
+    // ==========================================
+    // CONFIGURAZIONE (MODIFICA SOLO QUESTE 4 RIGHE)
+    // ==========================================
+    const GITHUB_USER = "SantoniFrancesco";      // Es: "mario-rossi"
+    const REPO_NAME   = "secret-santa";      // Es: "secret-santa"
+    const TOKEN       = "github_pat_11ATHWBDA0CfENLDj7sDwz_"+"FG30QyyBNjlDH4EvwUqD2NNfH3ypD3M8cqKFHPossavL7FJSZUN4e1bQvDV;    // Il token generato nella Fase 1
+    const ADMIN_PASS  = "alessiogay";               // Password per sbloccare il tasto Estrazione
+    // ==========================================
+
+    const FILE_PATH = "data.json";
+    const API_URL = `https://api.github.com/repos/${GITHUB_USER}/${REPO_NAME}/contents/${FILE_PATH}`;
+
+    let currentData = { users: [], drawn: false };
+    let currentSha = "";
+    let loggedUser = null;
+
+    // Codifica/Decodifica Base64 sicura per caratteri accentati
+    const toBase64 = str => btoa(unescape(encodeURIComponent(str)));
+    const fromBase64 = str => decodeURIComponent(escape(atob(str)));
+
+    // Hash semplice per non salvare le password in chiaro
+    async function hashPassword(pw) {
+        const msgBuffer = new TextEncoder().encode(pw);
+        const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+        return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    // Scarica i dati aggiornati da GitHub
+    async function fetchData() {
+        try {
+            const res = await fetch(`${API_URL}?t=${Date.now()}`, {
+                headers: { "Authorization": `Bearer ${TOKEN}`, "Accept": "application/vnd.github.v3+json" }
+            });
+            if (!res.ok) throw new Error("Errore connessione GitHub. Controlla Token e nomi.");
+            const json = await res.json();
+            currentSha = json.sha;
+            currentData = JSON.parse(fromBase64(json.content));
+            renderParticipants();
+        } catch (err) {
+            setStatus(err.message);
+        }
+    }
+
+    // Salva i nuovi dati su GitHub
+    async function saveData(newData, commitMsg) {
+        const res = await fetch(API_URL, {
+            method: "PUT",
+            headers: {
+                "Authorization": `Bearer ${TOKEN}`,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                message: commitMsg,
+                content: toBase64(JSON.stringify(newData, null, 2)),
+                sha: currentSha
+            })
+        });
+        if (!res.ok) throw new Error("Conflitto di salvataggio: qualcun altro ha cliccato insieme a te. Riprova!");
+        const json = await res.json();
+        currentSha = json.content.sha;
+        currentData = newData;
+        renderParticipants();
+    }
+
+    function setStatus(msg) {
+        document.getElementById("status-msg").innerText = msg;
+    }
+
+    function renderParticipants() {
+        const list = document.getElementById("participants-list");
+        document.getElementById("count").innerText = currentData.users.length;
+        list.innerHTML = currentData.users.map(u => `<span class="badge">${u.name}</span>`).join("");
+    }
+
+    async function handleAuth() {
+        const rawName = document.getElementById("username").value.trim();
+        const rawPass = document.getElementById("password").value.trim();
+        if (!rawName || !rawPass) return setStatus("Inserisci sia nome che password.");
+
+        const btn = document.getElementById("login-btn");
+        btn.disabled = true;
+        setStatus("Caricamento...");
+
+        try {
+            await fetchData();
+            const passHash = await hashPassword(rawPass);
+            const existing = currentData.users.find(u => u.name.toLowerCase() === rawName.toLowerCase());
+
+            if (existing) {
+                if (existing.pass !== passHash) {
+                    btn.disabled = false;
+                    return setStatus("Password errata per questo nome!");
+                }
+                loggedUser = existing;
+            } else {
+                if (currentData.drawn) {
+                    btn.disabled = false;
+                    return setStatus("L'estrazione è già avvenuta, non puoi più iscriverti!");
+                }
+                const newUser = { name: rawName, pass: passHash, target: null };
+                currentData.users.push(newUser);
+                await saveData(currentData, `Iscritto ${rawName}`);
+                loggedUser = newUser;
+            }
+            showDashboard();
+        } catch (err) {
+            setStatus(err.message);
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    function showDashboard() {
+        document.getElementById("login-view").classList.add("hidden");
+        document.getElementById("dashboard-view").classList.remove("hidden");
+        document.getElementById("welcome-title").innerText = `Ciao, ${loggedUser.name}!`;
+
+        if (currentData.drawn) {
+            document.getElementById("waiting-box").classList.add("hidden");
+            document.getElementById("result-box").classList.remove("hidden");
+            document.getElementById("target-name").innerText = loggedUser.target;
+        } else {
+            document.getElementById("waiting-box").classList.remove("hidden");
+            document.getElementById("result-box").classList.add("hidden");
+            document.getElementById("draw-btn").classList.remove("hidden");
+        }
+    }
+
+    async function triggerDraw() {
+        const adminCheck = prompt("Inserisci la password Admin per avviare l'estrazione:");
+        if (adminCheck !== ADMIN_PASS) return alert("Password Admin errata!");
+        
+        await fetchData();
+        if (currentData.users.length < 2) return alert("Servono almeno 2 partecipanti!");
+        if (currentData.drawn) return alert("Estrazione già effettuata!");
+
+        // Mescola i partecipanti (Algoritmo Fisher-Yates) e crea un ciclo chiuso
+        let shuffled = [...currentData.users];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+
+        // Ogni persona regala al successivo nella lista mescolata (l'ultimo regala al primo)
+        for (let i = 0; i < shuffled.length; i++) {
+            const giver = shuffled[i];
+            const receiver = shuffled[(i + 1) % shuffled.length];
+            const originalUser = currentData.users.find(u => u.name === giver.name);
+            originalUser.target = receiver.name;
+        }
+
+        currentData.drawn = true;
+        try {
+            await saveData(currentData, "Estrazione completata!");
+            loggedUser = currentData.users.find(u => u.name === loggedUser.name);
+            showDashboard();
+        } catch (err) {
+            alert(err.message);
+        }
+    }
+
+    function logout() {
+        loggedUser = null;
+        document.getElementById("password").value = "";
+        setStatus("");
+        document.getElementById("dashboard-view").classList.add("hidden");
+        document.getElementById("login-view").classList.remove("hidden");
+    }
+
+    // Carica subito la lista dei partecipanti all'apertura
+    fetchData();
+</script>
+</body>
+</html>
