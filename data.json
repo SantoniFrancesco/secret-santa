@@ -59,6 +59,11 @@
       "name": "Alicia",
       "pass": "8a3560784eb8db57bc65f7b0158e6702797d53c014a99dc5b90d7c3720e1d96f",
       "target": null
+    },
+    {
+      "name": "Ame",
+      "pass": "e8760a961b632290e132e8acbdb6162fa8ab1fc108cb8257f8ff26e6406ff002",
+      "target": null
     }
   ],
   "drawn": false
