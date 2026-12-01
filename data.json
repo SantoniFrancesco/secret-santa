@@ -1,4 +1,10 @@
 {
-  "users": [],
+  "users": [
+    {
+      "name": "Franci",
+      "pass": "18496197305510df22af763507c99219ea08e08414383ae1abf1cb156d961a03",
+      "target": null
+    }
+  ],
   "drawn": false
 }
