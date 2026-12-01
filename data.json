@@ -29,6 +29,11 @@
       "name": "Mario",
       "pass": "61c8e16ad90d4e6da317180fa445e262e9313bbf21fd4d30b3b9b4425886b2f5",
       "target": null
+    },
+    {
+      "name": "Ciuspe",
+      "pass": "8670ae93dc03fd579dba7748f45fb7b4b6282edf50d9d8f9dbaf631217bb19c6",
+      "target": null
     }
   ],
   "drawn": false
